@@ -200,9 +200,9 @@ export default function HomePage() {
               Strongmate Chemicals Pvt. Ltd.
             </span>
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
-              Candidate Video <br />
+              Strongmate Chemicals <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400">
-                Training & Certificate
+                New Joiner Training Portal
               </span>
             </h1>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-lg">
