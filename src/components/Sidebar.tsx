@@ -6,18 +6,12 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   BookOpen,
-  Layers,
-  FileText,
-  HelpCircle,
   Award,
-  Bell,
   User,
   Users,
   Video,
   BarChart3,
-  KeyRound,
-  ShieldAlert,
-  Settings,
+  PlayCircle,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -29,27 +23,17 @@ export default function Sidebar({ role = "LEARNER" }: SidebarProps) {
   const isAdmin = role === "ADMIN" || role === "TRAINER";
 
   const learnerLinks = [
-    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { name: "My Training", href: "/dashboard/courses", icon: BookOpen },
-    { name: "Product Academy", href: "/dashboard/products", icon: Layers },
-    { name: "Documents", href: "/dashboard/documents", icon: FileText },
-    { name: "Assessments", href: "/dashboard/quizzes", icon: HelpCircle },
-    { name: "Certificates", href: "/dashboard/certificates", icon: Award },
-    { name: "Notifications", href: "/dashboard/notifications", icon: Bell },
-    { name: "Profile", href: "/dashboard/profile", icon: User },
+    { name: "Training Videos", href: "/dashboard", icon: PlayCircle },
+    { name: "My Certificate", href: "/dashboard/certificates", icon: Award },
+    { name: "My Profile", href: "/dashboard/profile", icon: User },
   ];
 
   const adminLinks = [
     { name: "Admin Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-    { name: "Learner Users", href: "/admin/users", icon: Users },
-    { name: "Courses & Modules", href: "/admin/courses", icon: BookOpen },
-    { name: "Videos & Security", href: "/admin/videos", icon: Video },
-    { name: "Qlumate Products", href: "/admin/products", icon: Layers },
-    { name: "Quizzes Builder", href: "/admin/quizzes", icon: HelpCircle },
-    { name: "Documents", href: "/admin/documents", icon: FileText },
-    { name: "Reports & Analytics", href: "/admin/reports", icon: BarChart3 },
-    { name: "Security Audit Logs", href: "/admin/security", icon: ShieldAlert },
-    { name: "Portal Settings", href: "/admin/settings", icon: Settings },
+    { name: "Candidates", href: "/admin/users", icon: Users },
+    { name: "Training Videos", href: "/admin/videos", icon: Video },
+    { name: "Courses", href: "/admin/courses", icon: BookOpen },
+    { name: "Reports", href: "/admin/reports", icon: BarChart3 },
   ];
 
   const links = isAdmin ? adminLinks : learnerLinks;
@@ -58,14 +42,19 @@ export default function Sidebar({ role = "LEARNER" }: SidebarProps) {
     <aside className="w-64 bg-slate-900 border-r border-slate-800 shrink-0 hidden lg:block p-4 space-y-6 min-h-[calc(100vh-5rem)]">
       <div className="px-3">
         <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">
-          {isAdmin ? "Admin Navigation" : "Learner Portal"}
+          {isAdmin ? "Admin Panel" : "Candidate Training"}
         </span>
       </div>
 
       <nav className="space-y-1">
         {links.map((link) => {
           const Icon = link.icon;
-          const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+          const isActive =
+            link.href === "/dashboard"
+              ? pathname === "/dashboard" ||
+                pathname.startsWith("/dashboard/watch") ||
+                pathname.startsWith("/dashboard/courses")
+              : pathname === link.href || pathname.startsWith(`${link.href}/`);
 
           return (
             <Link
@@ -84,12 +73,10 @@ export default function Sidebar({ role = "LEARNER" }: SidebarProps) {
         })}
       </nav>
 
-      {/* ISO & Support info box */}
       <div className="pt-6 border-t border-slate-800 px-3">
         <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400 space-y-1">
           <div className="font-bold text-slate-200">Strongmate Chemicals</div>
-          <div>Bhubaneswar • Odisha • India</div>
-          <div className="text-[10px] text-emerald-400 font-semibold pt-1">An ISO Certified Company</div>
+          <div className="text-[10px] text-emerald-400 font-semibold">Training & Certification</div>
         </div>
       </div>
     </aside>

@@ -111,7 +111,7 @@ export default function CertificateCard({
     doc.setTextColor(203, 213, 225);
     doc.text(`Employee ID: ${empId}`, 148, 92, { align: "center" });
 
-    doc.text("for successfully completing 100% of required video lessons & passing assessments for", 148, 108, { align: "center" });
+    doc.text("for successfully completing 100% of the required training videos for", 148, 108, { align: "center" });
 
     // Course Title
     doc.setFont("helvetica", "bold");
@@ -192,7 +192,7 @@ export default function CertificateCard({
           </div>
 
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            for successfully completing 100% of required video training lessons, field application procedures, safety SOPs, and passing the final assessment for:
+            for successfully completing 100% of the required training video lessons for:
           </p>
 
           <h3 className="text-lg sm:text-2xl font-bold text-emerald-400 max-w-xl mx-auto">

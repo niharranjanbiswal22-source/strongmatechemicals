@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import VideoPlayer from "@/components/VideoPlayer";
-import { ArrowLeft, BookOpen, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 
 export default async function WatchVideoPage({
   params,
@@ -24,6 +24,7 @@ export default async function WatchVideoPage({
           course: {
             include: {
               modules: {
+                orderBy: { orderIndex: "asc" },
                 include: {
                   videos: {
                     orderBy: { orderIndex: "asc" },
@@ -39,7 +40,6 @@ export default async function WatchVideoPage({
 
   if (!video) notFound();
 
-  // Fetch previous video progress for initial seek position
   const videoProgress = await db.videoProgress.findUnique({
     where: {
       userId_videoId: {
@@ -49,21 +49,31 @@ export default async function WatchVideoPage({
     },
   });
 
+  const allVideos = video.module.course.modules.flatMap((m) => m.videos);
+  const currentIndex = allVideos.findIndex((v) => v.id === video.id);
+  const prevVideo = currentIndex > 0 ? allVideos[currentIndex - 1] : null;
+  const nextVideo = currentIndex >= 0 && currentIndex < allVideos.length - 1 ? allVideos[currentIndex + 1] : null;
+
   const initialPos = videoProgress?.lastPosition || 0;
 
   return (
     <div className="space-y-6">
-      {/* Top Back Navigation Bar */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+      {/* Top Back & Lesson Counter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
         <Link
-          href={`/dashboard/courses/${video.module.course.id}`}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-white transition bg-slate-900 px-3 py-2 rounded-xl border border-slate-800"
+          href="/dashboard"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-white transition bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-800"
         >
-          <ArrowLeft className="w-4 h-4" /> Back to Course Modules
+          <ArrowLeft className="w-4 h-4" /> Back to All Training Videos
         </Link>
 
-        <div className="flex items-center gap-2 text-xs text-red-400 font-semibold bg-red-950/60 border border-red-800/60 px-3 py-1.5 rounded-full">
-          <ShieldCheck className="w-4 h-4" /> SCPL Confidential Stream
+        <div className="flex items-center gap-2 text-xs text-slate-300 font-mono bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full">
+          <span>
+            Video {currentIndex + 1} of {allVideos.length}
+          </span>
+          {videoProgress?.isCompleted && (
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+          )}
         </div>
       </div>
 
@@ -73,37 +83,60 @@ export default async function WatchVideoPage({
           videoId={video.id}
           videoTitle={video.title}
           initialPosition={initialPos}
-          empName={user.name}
-          empId={user.empId}
+          initialWatchedPercent={videoProgress?.watchedPercentage || 0}
+          initialCompleted={videoProgress?.isCompleted || false}
+          videoDuration={video.duration}
+          completionThreshold={video.completionThreshold}
           posterUrl={video.thumbnailUrl || undefined}
-          sessionId={user.sessionId}
+          nextVideoId={nextVideo?.id}
         />
 
-        {/* Video Info Card */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+        {/* Video Info Card + Prev/Next Controls */}
+        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
             <div>
               <span className="text-xs font-bold text-red-400 uppercase tracking-widest">
-                {video.module.course.title} • {video.module.title}
+                {video.module.course.title}
               </span>
               <h1 className="text-xl sm:text-2xl font-bold text-white mt-1">
                 {video.title}
               </h1>
             </div>
-            <span className="text-xs text-slate-400 font-mono">
-              Req Threshold: {video.completionThreshold}%
-            </span>
           </div>
 
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-            {video.description || "No description provided for this lesson."}
+            {video.description || "Training video lesson."}
           </p>
 
-          <div className="pt-2 flex items-center gap-2 text-xs text-slate-400">
-            <Lock className="w-3.5 h-3.5 text-emerald-400" />
-            <span>
-              This playback is recorded and watermarked with your Employee ID ({user.empId}) for security auditing.
-            </span>
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80">
+            {prevVideo ? (
+              <Link
+                href={`/dashboard/watch/${prevVideo.id}`}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Previous Video
+              </Link>
+            ) : (
+              <div />
+            )}
+
+            {nextVideo ? (
+              <Link
+                href={`/dashboard/watch/${nextVideo.id}`}
+                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+              >
+                <span>Next Video</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            ) : (
+              <Link
+                href="/dashboard/certificates"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+              >
+                <span>Go to My Certificate</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
         </div>
       </div>

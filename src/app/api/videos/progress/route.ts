@@ -86,17 +86,20 @@ export async function POST(req: NextRequest) {
       select: { id: true },
     });
 
+    const allCourseVideoIds = allCourseVideos.map((v) => v.id);
+
     const completedUserVideos = await db.videoProgress.count({
       where: {
         userId: user.id,
         courseId: video.module.courseId,
+        videoId: { in: allCourseVideoIds },
         isCompleted: true,
       },
     });
 
     const totalVideosCount = allCourseVideos.length || 1;
     const courseProgressPercent = Math.min(100, Math.round((completedUserVideos / totalVideosCount) * 100));
-    const isCourseCompleted = courseProgressPercent >= 100;
+    const isCourseCompleted = completedUserVideos >= totalVideosCount;
 
     await db.enrollment.upsert({
       where: {
@@ -148,6 +151,7 @@ export async function POST(req: NextRequest) {
       },
       courseProgressPercent,
       isCourseCompleted,
+      certificateGenerated: isCourseCompleted,
     });
   } catch (error) {
     console.error("Progress API error:", error);
