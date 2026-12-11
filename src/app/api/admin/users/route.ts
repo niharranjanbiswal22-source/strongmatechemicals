@@ -33,6 +33,19 @@ export async function GET(req: NextRequest) {
             certificates: true,
           },
         },
+        enrollments: {
+          select: {
+            progress: true,
+            status: true,
+            enrolledAt: true,
+          },
+        },
+        certificates: {
+          select: {
+            certificateId: true,
+            issueDate: true,
+          },
+        },
       },
     });
 

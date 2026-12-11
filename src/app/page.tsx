@@ -317,7 +317,7 @@ export default function HomePage() {
   return (
     <div id="featured" className="min-h-screen flex flex-col bg-white text-slate-900 overflow-x-hidden">
       {/* Top Navbar (Clean Light Sky Header matching reference UI) */}
-      <header className="sticky top-0 z-40 bg-[#F5F9FF]/90 backdrop-blur-md border-b border-blue-100/60">
+      <header className="sticky top-0 z-40 bg-[#F5F9FF] border-b border-blue-100/60">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
           {/* Brand Logos */}
           <div className="flex items-center gap-2.5 sm:gap-3.5">

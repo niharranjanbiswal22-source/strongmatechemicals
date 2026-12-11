@@ -22,15 +22,15 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <Navbar user={user} theme="dark" />
+    <div className="min-h-screen bg-[#F7FAFF] text-slate-900 flex flex-col">
+      <Navbar user={user} theme="light" />
       <div className="flex-1 flex max-w-7xl w-full mx-auto">
-        <Sidebar role={user.role} theme="dark" />
+        <Sidebar role={user.role} theme="light" />
         <main className="flex-1 p-4 sm:p-6 lg:p-8 mb-16 lg:mb-0 overflow-y-auto">
           {children}
         </main>
       </div>
-      <MobileNav role={user.role} theme="dark" />
+      <MobileNav role={user.role} theme="light" />
       <SessionTimeout />
     </div>
   );

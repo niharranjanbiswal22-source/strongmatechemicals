@@ -23,8 +23,8 @@ export default function MobileNav({ role, theme = "light" }: MobileNavProps) {
 
   const adminLinks = [
     { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-    { name: "Candidates", href: "/admin/users", icon: Users },
     { name: "Videos", href: "/admin/videos", icon: Video },
+    { name: "Candidates", href: "/admin/users", icon: Users },
     { name: "Reports", href: "/admin/reports", icon: BarChart3 },
   ];
 
@@ -33,10 +33,10 @@ export default function MobileNav({ role, theme = "light" }: MobileNavProps) {
   return (
     <nav
       aria-label="Mobile Navigation"
-      className={`fixed bottom-0 inset-x-0 z-50 backdrop-blur-lg border-t lg:hidden px-2 py-1.5 flex items-center justify-around shadow-xl ${
+      className={`fixed bottom-0 inset-x-0 z-50 border-t lg:hidden px-2 py-1.5 flex items-center justify-around shadow-lg ${
         isDark
-          ? "bg-slate-900/95 border-slate-800 text-slate-400"
-          : "bg-white/95 border-blue-100 text-slate-500"
+          ? "bg-slate-900 border-slate-800 text-slate-400"
+          : "bg-white border-blue-100 text-slate-500"
       }`}
     >
       {links.map((link) => {
@@ -46,13 +46,15 @@ export default function MobileNav({ role, theme = "light" }: MobileNavProps) {
             ? pathname === "/dashboard" ||
               pathname.startsWith("/dashboard/watch") ||
               pathname.startsWith("/dashboard/courses")
+            : link.href === "/admin/dashboard"
+            ? pathname === "/admin/dashboard"
             : pathname === link.href || pathname.startsWith(`${link.href}/`);
 
         return (
           <Link
             key={link.href}
             href={link.href}
-            className={`flex flex-col items-center gap-1 text-[10px] font-medium px-3 py-1 rounded-lg transition-all ${
+            className={`flex flex-col items-center gap-1 text-[10px] font-medium px-3 py-1 rounded-lg transition-colors ${
               isActive
                 ? isDark
                   ? "text-red-500 font-bold"

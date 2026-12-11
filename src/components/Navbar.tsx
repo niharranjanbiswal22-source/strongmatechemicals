@@ -35,10 +35,10 @@ export default function Navbar({ user, theme = "light" }: NavbarProps) {
 
   return (
     <header
-      className={`sticky top-0 z-40 backdrop-blur-md border-b shadow-sm ${
+      className={`sticky top-0 z-40 border-b shadow-sm ${
         isDark
-          ? "bg-slate-900/95 border-slate-800 text-white"
-          : "bg-[#F5F9FF]/95 border-blue-100 text-slate-900"
+          ? "bg-slate-900 border-slate-800 text-white"
+          : "bg-[#F5F9FF] border-blue-100 text-slate-900"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
