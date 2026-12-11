@@ -89,7 +89,17 @@ export default function Footer() {
         <div>
           © {new Date().getFullYear()} Strongmate Chemicals Pvt. Ltd. All Rights Reserved.
         </div>
-        <div>10-Video Candidate Training & Certification System</div>
+        <div>
+          Developed by{" "}
+          <a
+            href="https://niharbiswal.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#1668FF] hover:underline font-semibold transition"
+          >
+            Nihar Ranjan Biswal
+          </a>
+        </div>
       </div>
     </footer>
   );
