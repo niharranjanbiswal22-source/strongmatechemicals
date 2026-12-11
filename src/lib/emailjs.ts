@@ -1,25 +1,35 @@
 import emailjs from "@emailjs/browser";
 
-interface SendOtpEmailParams {
+export interface SendOtpEmailParams {
   toEmail: string;
   toName: string;
   otpCode: string;
   purpose: "REGISTER" | "RESET_PASSWORD";
 }
 
+/**
+ * Sends a 6-digit OTP email using EmailJS (@emailjs/browser).
+ * Throws a descriptive Error if any required NEXT_PUBLIC_EMAILJS_* variable is missing
+ * or if EmailJS rejects the request.
+ */
 export async function sendOtpWithEmailJS({
   toEmail,
   toName,
   otpCode,
   purpose,
 }: SendOtpEmailParams): Promise<void> {
-  const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-  const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-  const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
+  const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID?.trim();
+  const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID?.trim();
+  const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY?.trim();
 
-  if (!serviceId || !templateId || !publicKey) {
+  const missing: string[] = [];
+  if (!serviceId) missing.push("NEXT_PUBLIC_EMAILJS_SERVICE_ID");
+  if (!templateId) missing.push("NEXT_PUBLIC_EMAILJS_TEMPLATE_ID");
+  if (!publicKey) missing.push("NEXT_PUBLIC_EMAILJS_PUBLIC_KEY");
+
+  if (missing.length > 0) {
     throw new Error(
-      "EmailJS keys not configured. Please add NEXT_PUBLIC_EMAILJS_SERVICE_ID, NEXT_PUBLIC_EMAILJS_TEMPLATE_ID, and NEXT_PUBLIC_EMAILJS_PUBLIC_KEY to .env and restart the server."
+      `Missing EmailJS configuration: ${missing.join(", ")}. Please set them in .env.local and Vercel Environment Variables, then restart the server.`
     );
   }
 
@@ -28,21 +38,25 @@ export async function sendOtpWithEmailJS({
       ? "Email Verification for Candidate Registration"
       : "Password Reset Verification";
 
-  await emailjs.send(
-    serviceId,
-    templateId,
-    {
-      email: toEmail,
-      to_email: toEmail,
-      user_email: toEmail,
-      to_name: toName || "Candidate",
-      passcode: otpCode,
-      otp_code: otpCode,
-      otp: otpCode,
-      purpose: purposeText,
-      time: "10 minutes",
-      company_name: "Strongmate Chemicals Pvt. Ltd.",
-    },
-    { publicKey }
-  );
+  try {
+    await emailjs.send(
+      serviceId!,
+      templateId!,
+      {
+        email: toEmail,
+        to_email: toEmail,
+        to_name: toName || "Candidate",
+        passcode: otpCode,
+        otp_code: otpCode,
+        purpose: purposeText,
+        time: "10 minutes",
+        company_name: "Strongmate Chemicals Pvt. Ltd.",
+      },
+      { publicKey: publicKey! }
+    );
+  } catch (err: any) {
+    const message =
+      err?.text || err?.message || "Failed to deliver OTP email via EmailJS.";
+    throw new Error(message);
+  }
 }
