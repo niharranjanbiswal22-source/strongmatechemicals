@@ -3,13 +3,12 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import CertificateCard from "@/components/CertificateCard";
-import { Award, Lock, BookOpen, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Award, Lock, PlayCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 
 export default async function LearnerCertificatesPage() {
   const user = await getCurrentUser();
   if (!user) return null;
 
-  // 1. Fetch Issued Certificates (ONLY generated when 100% videos completed)
   const certificates = await db.certificate.findMany({
     where: { userId: user.id },
     include: {
@@ -18,7 +17,6 @@ export default async function LearnerCertificatesPage() {
     orderBy: { issueDate: "desc" },
   });
 
-  // 2. Fetch Enrollments & Course Progress to display status for incomplete courses
   const enrollments = await db.enrollment.findMany({
     where: { userId: user.id },
     include: {
@@ -40,19 +38,19 @@ export default async function LearnerCertificatesPage() {
   return (
     <div className="space-y-8">
       <div className="space-y-1">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
-          <Award className="w-7 h-7 text-amber-500" /> Training Completion Certificates
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 flex items-center gap-2">
+          <Award className="w-7 h-7 text-[#1668FF]" /> Training Completion Certificate
         </h1>
-        <p className="text-xs sm:text-sm text-slate-400">
-          Official SCPL credentials generated automatically upon watching 100% of course video lessons.
+        <p className="text-xs sm:text-sm text-slate-500">
+          Your official SCPL certificate generates automatically once all 10 training videos are completed.
         </p>
       </div>
 
-      {/* Granted Certificates Section */}
+      {/* Granted Certificates */}
       {certificates.length > 0 && (
         <div className="space-y-6">
-          <h2 className="text-lg font-bold text-emerald-400 flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Granted & Verified Certificates ({certificates.length})
+          <h2 className="text-lg font-bold text-emerald-700 flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600" /> Granted & Verified Certificate ({certificates.length})
           </h2>
           <div className="space-y-8">
             {certificates.map((cert) => (
@@ -70,11 +68,11 @@ export default async function LearnerCertificatesPage() {
         </div>
       )}
 
-      {/* Locked / Pending Course Certificates */}
+      {/* Pending Certificates */}
       {pendingEnrollments.length > 0 && (
-        <div className="space-y-4 pt-4 border-t border-slate-800">
-          <h2 className="text-base font-bold text-slate-300 flex items-center gap-2">
-            <Lock className="w-4 h-4 text-amber-500" /> Pending Certificates (Requires 100% Video Completion)
+        <div className="space-y-4 pt-4 border-t border-blue-100">
+          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
+            <Lock className="w-4 h-4 text-[#FF8552]" /> Certificate Progress
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -84,34 +82,34 @@ export default async function LearnerCertificatesPage() {
               return (
                 <div
                   key={item.id}
-                  className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 relative overflow-hidden"
+                  className="bg-white border border-blue-100 rounded-2xl p-6 space-y-4 shadow-sm"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded bg-amber-950/80 text-amber-400 text-[10px] font-bold border border-amber-800/60 flex items-center gap-1">
-                      <Lock className="w-3 h-3" /> LOCKED CERTIFICATE
+                    <span className="px-2.5 py-1 rounded-full bg-[#FFF6F0] text-[#FF8552] text-[10px] font-bold flex items-center gap-1">
+                      <Lock className="w-3 h-3" /> COMPLETE VIDEOS TO UNLOCK
                     </span>
-                    <span className="text-xs font-mono font-bold text-amber-400">{item.progress}%</span>
+                    <span className="text-xs font-mono font-bold text-[#1668FF]">{item.progress}%</span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-white">{item.course.title}</h3>
+                  <h3 className="text-sm font-bold text-slate-900">{item.course.title}</h3>
 
-                  <div className="space-y-1">
-                    <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                  <div className="space-y-1.5">
+                    <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-amber-500 h-full rounded-full transition-all duration-300"
+                        className="bg-[#1668FF] h-full rounded-full transition-all duration-300"
                         style={{ width: `${item.progress}%` }}
-                      ></div>
+                      />
                     </div>
-                    <div className="text-[11px] text-slate-400">
-                      Watch remaining video lessons ({videoCount} total) to generate certificate.
+                    <div className="text-[11px] text-slate-500">
+                      Complete all {videoCount} training videos to unlock your certificate.
                     </div>
                   </div>
 
                   <Link
                     href="/dashboard"
-                    className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-700"
+                    className="w-full py-2.5 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-blue-500/20"
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-red-400" />
+                    <PlayCircle className="w-4 h-4" />
                     <span>Watch Remaining Videos ({item.progress}% Done)</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>

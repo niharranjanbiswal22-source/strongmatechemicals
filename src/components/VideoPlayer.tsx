@@ -490,30 +490,30 @@ export default function VideoPlayer({
       </div>
 
       {/* Video Progress & Completion Bar Below Player */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between text-xs text-slate-300 gap-3">
+      <div className="bg-white border border-blue-100 rounded-2xl p-3.5 flex flex-wrap items-center justify-between text-xs text-slate-600 gap-3 shadow-sm">
         <div className="flex items-center gap-3">
           <div>
-            Watched: <strong className="text-white">{watchedPercent}%</strong> / {completionThreshold}% required
+            Watched: <strong className="text-[#1668FF] font-mono">{watchedPercent}%</strong> / {completionThreshold}% required
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {isCompleted ? (
-            <div className="flex items-center gap-1.5 text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded-full">
-              <CheckCircle2 className="w-4 h-4" /> Video Completed ✓
+            <div className="flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Video Completed ✓
             </div>
           ) : embedInfo.isEmbed ? (
             <button
               type="button"
               onClick={handleMarkComplete}
               disabled={markingComplete}
-              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg font-bold transition flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition flex items-center gap-1.5 disabled:opacity-50 shadow-sm"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{markingComplete ? "Saving..." : "Mark Video Completed"}</span>
             </button>
           ) : (
-            <span className="text-amber-400 text-[11px] bg-amber-950/40 border border-amber-800/40 px-2.5 py-1 rounded-full">
+            <span className="text-[#FF8552] text-[11px] font-semibold bg-[#FFF6F0] border border-orange-100 px-3 py-1 rounded-full">
               Watch {completionThreshold}% to complete
             </span>
           )}
@@ -521,7 +521,7 @@ export default function VideoPlayer({
           {nextVideoId && (
             <Link
               href={`/dashboard/watch/${nextVideoId}`}
-              className="px-3.5 py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg font-bold transition flex items-center gap-1.5"
+              className="px-3.5 py-1.5 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl font-bold transition flex items-center gap-1.5 shadow-sm"
             >
               <span>Next Video</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -532,14 +532,14 @@ export default function VideoPlayer({
 
       {/* Celebratory Certificate Banner if all 10 videos are now complete */}
       {courseCompleted && (
-        <div className="bg-gradient-to-r from-emerald-950/90 to-slate-900 border border-emerald-500/50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 text-emerald-300 text-xs sm:text-sm font-bold">
-            <Award className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div className="flex items-center gap-2.5 text-emerald-900 text-xs sm:text-sm font-bold">
+            <Award className="w-5 h-5 text-emerald-600 shrink-0" />
             <span>Congratulations! You completed all training videos. Your certificate has been generated!</span>
           </div>
           <Link
             href="/dashboard/certificates"
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5"
+            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm"
           >
             <span>Download Certificate</span>
             <ArrowRight className="w-3.5 h-3.5" />

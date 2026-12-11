@@ -3,7 +3,24 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Lock, User, UserPlus, Play, Award, CheckCircle2, ArrowRight, Eye, EyeOff, X } from "lucide-react";
+import {
+  Lock,
+  User,
+  UserPlus,
+  Play,
+  Award,
+  CheckCircle2,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  X,
+  Video,
+  Clock,
+  FileCheck2,
+  Sparkles,
+  PlayCircle,
+  ShieldCheck,
+} from "lucide-react";
 import Footer from "@/components/Footer";
 
 export default function HomePage() {
@@ -36,6 +53,14 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const focusAuthCard = (tab: "register" | "login") => {
+    setActiveTab(tab);
+    setError(null);
+    setSuccessMsg(null);
+    const el = document.getElementById("login");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   const handleCandidateLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +119,7 @@ export default function HomePage() {
         throw new Error(data.error || "Registration failed.");
       }
 
-      setSuccessMsg("Registration successful! Opening your training videos...");
+      setSuccessMsg("Registration successful! Opening your 10 training videos...");
 
       const loginRes = await fetch("/api/auth/login", {
         method: "POST",
@@ -147,12 +172,13 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-white">
-      {/* Minimal Header with Small Corner Admin Login */}
-      <header className="border-b border-slate-800/80 bg-slate-900/70 backdrop-blur-md px-4 sm:px-8 py-3.5">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 sm:gap-4">
-            <div className="relative h-8 sm:h-10 w-28 sm:w-40 bg-white px-2 py-0.5 rounded-lg shadow-sm border border-slate-700/50 flex items-center justify-center">
+    <div id="featured" className="min-h-screen flex flex-col bg-white text-slate-900 overflow-x-hidden">
+      {/* Top Navbar (Clean Light Sky Header matching reference UI) */}
+      <header className="sticky top-0 z-40 bg-[#F5F9FF]/90 backdrop-blur-md border-b border-blue-100/60">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+          {/* Brand Logos */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5">
+            <div className="relative h-9 sm:h-10 w-28 sm:w-36 bg-white px-2 py-1 rounded-xl shadow-sm border border-blue-100 flex items-center justify-center">
               <Image
                 src="/images/strongmate-logo.png"
                 alt="Strongmate Chemicals Logo"
@@ -161,8 +187,8 @@ export default function HomePage() {
                 priority
               />
             </div>
-            <div className="h-6 w-px bg-slate-700 hidden sm:block" />
-            <div className="relative h-8 sm:h-10 w-24 sm:w-36 bg-white px-2 py-0.5 rounded-lg shadow-sm border border-slate-700/50 flex items-center justify-center">
+            <div className="h-6 w-px bg-blue-200 hidden sm:block" />
+            <div className="relative h-9 sm:h-10 w-24 sm:w-32 bg-white px-2 py-1 rounded-xl shadow-sm border border-blue-100 hidden xs:flex sm:flex items-center justify-center">
               <Image
                 src="/images/qlumate-logo.png"
                 alt="Qlumate Brand Logo"
@@ -173,323 +199,603 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Small Discreet Corner Admin Login */}
-          <button
-            type="button"
-            onClick={() => {
-              setAdminUsername("");
-              setAdminPassword("");
-              setAdminError(null);
-              setIsAdminPassFocused(false);
-              setShowAdminModal(true);
-            }}
-            className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-[11px] font-medium text-slate-400 hover:text-white transition flex items-center gap-1.5"
-          >
-            <Lock className="w-3 h-3 text-slate-500" />
-            <span>Admin</span>
-          </button>
+          {/* Center Nav Links */}
+          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-slate-500">
+            <a href="#featured" className="text-slate-900 font-semibold">
+              Featured
+            </a>
+            <a href="#steps" className="hover:text-[#1668FF] transition">
+              Training Steps
+            </a>
+            <a href="#curriculum" className="hover:text-[#1668FF] transition">
+              10 Videos
+            </a>
+            <a href="#overview" className="hover:text-[#1668FF] transition">
+              Certificate
+            </a>
+          </nav>
+
+          {/* Right Actions: Login + Royal Blue Register + Small Corner Admin */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => focusAuthCard("login")}
+              className="text-xs font-semibold text-slate-600 hover:text-[#1668FF] px-2.5 py-2 transition hidden sm:inline-block"
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              onClick={() => focusAuthCard("register")}
+              className="px-4 sm:px-5 py-2.5 bg-[#1668FF] hover:bg-[#0D56DF] text-white text-xs font-semibold rounded-lg shadow-md shadow-blue-500/25 transition"
+            >
+              Register
+            </button>
+            {/* Small Corner Admin Login */}
+            <button
+              type="button"
+              title="Admin Login"
+              onClick={() => {
+                setAdminUsername("");
+                setAdminPassword("");
+                setAdminError(null);
+                setIsAdminPassFocused(false);
+                setShowAdminModal(true);
+              }}
+              className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white/90 hover:bg-slate-50 text-[10px] font-medium text-slate-400 hover:text-slate-700 transition flex items-center gap-1"
+            >
+              <Lock className="w-3 h-3" />
+              <span className="hidden sm:inline">Admin</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        {/* Left Side: Simple 3-Step Candidate Training Flow */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="space-y-3">
-            <span className="inline-block px-3 py-1 rounded-full bg-red-950/80 border border-red-700/60 text-red-400 text-xs font-bold uppercase tracking-wider">
-              Strongmate Chemicals Pvt. Ltd.
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+      {/* HERO SECTION (Exact Light Sky-Blue + Organic Blue Blob + Overlapping White Bar) */}
+      <section className="relative bg-gradient-to-br from-[#F3F8FF] via-[#F7FAFF] to-[#EAF2FF] pt-10 pb-20 sm:pt-14 sm:pb-24 border-b border-blue-100/50">
+        {/* Subtle decorative dot pattern */}
+        <div className="absolute right-10 top-12 w-48 h-48 bg-dot-pattern opacity-60 pointer-events-none hidden lg:block" />
+        <div className="absolute left-6 bottom-10 w-36 h-24 bg-dot-pattern opacity-50 pointer-events-none hidden lg:block" />
+
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center relative z-10">
+          {/* Left Hero Column */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-100/70 text-[#1668FF] text-[11px] font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" /> Strongmate Chemicals Pvt. Ltd.
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-extrabold text-[#111827] leading-[1.13] tracking-tight">
               Strongmate Chemicals <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-amber-400 to-emerald-400">
-                New Joiner Training Portal
-              </span>
+              <span className="text-[#1668FF]">New Joiner</span> <br />
+              Training Portal.
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-lg">
-              Register your account, watch all 10 official training videos, and automatically receive your verified completion certificate.
+
+            <p className="text-sm sm:text-base text-slate-500 leading-relaxed max-w-md">
+              Register your candidate account, complete all 10 official training videos step-by-step, and unlock your verified completion certificate.
             </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => focusAuthCard("register")}
+                className="px-7 py-3.5 bg-[#1668FF] hover:bg-[#0D56DF] text-white text-sm font-semibold rounded-xl shadow-lg shadow-blue-500/30 transition flex items-center gap-2"
+              >
+                <span>Start Training</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => focusAuthCard("login")}
+                className="px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold rounded-xl transition shadow-sm"
+              >
+                Already Registered?
+              </button>
+            </div>
           </div>
 
-          <div className="space-y-3 pt-2">
-            <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-xl flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-red-950/80 border border-red-800/60 text-red-400 flex items-center justify-center shrink-0">
-                <UserPlus className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">1. Candidate Registration</h3>
-                <p className="text-xs text-slate-400">Create your candidate profile using your name and email address.</p>
-              </div>
+          {/* Right Hero Column: Organic Blue Blob + Floating 3D Badges + Clean White Candidate Auth Card */}
+          <div className="lg:col-span-6 relative flex items-center justify-center">
+            {/* Organic Curved Royal Blue Backdrop Shape */}
+            <div
+              className="absolute -inset-4 sm:inset-0 bg-gradient-to-br from-[#5CA6FF] via-[#2B7BFF] to-[#1158D6] rounded-[42%_58%_60%_40%/46%_45%_55%_54%] opacity-90 blur-[0px] shadow-2xl shadow-blue-500/25 pointer-events-none"
+              aria-hidden="true"
+            />
+
+            {/* Floating 3D Icon Badge Top-Left */}
+            <div className="hidden sm:flex absolute -left-4 top-10 z-20 w-12 h-12 rounded-2xl bg-white shadow-xl shadow-blue-900/15 items-center justify-center text-[#1668FF] -rotate-12 border border-blue-50">
+              <Video className="w-6 h-6" />
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-xl flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-amber-950/80 border border-amber-800/60 text-amber-400 flex items-center justify-center shrink-0">
-                <Play className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">2. Watch 10 Training Videos</h3>
-                <p className="text-xs text-slate-400">Complete all 10 sequential training video lessons at your pace.</p>
-              </div>
+            {/* Floating 3D Icon Badge Bottom-Left (Warm Peach/Coral Accent matching reference!) */}
+            <div className="hidden sm:flex absolute -left-3 bottom-12 z-20 w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FFB085] to-[#FF8552] shadow-xl shadow-orange-500/25 items-center justify-center text-white rotate-12">
+              <Award className="w-6 h-6" />
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 p-4 rounded-xl flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-emerald-950/80 border border-emerald-800/60 text-emerald-400 flex items-center justify-center shrink-0">
-                <Award className="w-4 h-4" />
+            {/* Candidate Registration / Sign In Card */}
+            <div
+              id="login"
+              className="relative z-10 w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl shadow-blue-950/15 border border-blue-50"
+            >
+              <div className="text-center space-y-1 mb-5">
+                <h2 className="text-xl font-bold text-[#111827]">
+                  {activeTab === "register" ? "Candidate Registration" : "Candidate Sign In"}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {activeTab === "register"
+                    ? "Create your account to watch the 10 training videos"
+                    : "Sign in to continue watching or download certificate"}
+                </p>
               </div>
-              <div>
-                <h3 className="text-sm font-bold text-white">3. Download Certificate</h3>
-                <p className="text-xs text-slate-400">Your official SCPL training certificate unlocks immediately after Video 10.</p>
+
+              {/* Clean Pill Tabs */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F2F6FF] rounded-xl mb-5 border border-blue-100/70">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("register");
+                    setError(null);
+                    setSuccessMsg(null);
+                  }}
+                  className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                    activeTab === "register"
+                      ? "bg-[#1668FF] text-white shadow-sm shadow-blue-500/20"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <UserPlus className="w-3.5 h-3.5" /> Register
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("login");
+                    setError(null);
+                    setSuccessMsg(null);
+                  }}
+                  className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                    activeTab === "login"
+                      ? "bg-[#1668FF] text-white shadow-sm shadow-blue-500/20"
+                      : "text-slate-500 hover:text-slate-800"
+                  }`}
+                >
+                  <User className="w-3.5 h-3.5" /> Sign In
+                </button>
               </div>
+
+              {error && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-medium">
+                  ⚠️ {error}
+                </div>
+              )}
+
+              {successMsg && (
+                <div className="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-700 font-medium flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> {successMsg}
+                </div>
+              )}
+
+              {activeTab === "register" ? (
+                <form onSubmit={handleRegister} className="space-y-3.5 text-xs" autoComplete="off">
+                  <input type="text" name="fake_reg_user" className="hidden" tabIndex={-1} autoComplete="off" />
+                  <input type="password" name="fake_reg_pass" className="hidden" tabIndex={-1} autoComplete="off" />
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
+                    <input
+                      type="text"
+                      name="reg_fullname"
+                      autoComplete="off"
+                      data-lpignore="true"
+                      required
+                      placeholder="Enter your full name"
+                      value={regName}
+                      onChange={(e) => setRegName(e.target.value)}
+                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Email Address *</label>
+                    <input
+                      type="email"
+                      name="reg_email_address"
+                      autoComplete="off"
+                      data-lpignore="true"
+                      required
+                      placeholder="Enter your email address"
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Phone / Candidate ID (Optional)</label>
+                    <input
+                      type="text"
+                      name="reg_emp_code"
+                      autoComplete="off"
+                      data-lpignore="true"
+                      placeholder="Optional phone or employee ID"
+                      value={regEmpId}
+                      onChange={(e) => setRegEmpId(e.target.value)}
+                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Create Password *</label>
+                    <div className="relative">
+                      <input
+                        type={showRegPassword ? "text" : "password"}
+                        name="reg_password_new"
+                        readOnly={!isRegPasswordFocused}
+                        onFocus={() => setIsRegPasswordFocused(true)}
+                        onClick={() => setIsRegPasswordFocused(true)}
+                        autoComplete="new-password"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck="false"
+                        data-lpignore="true"
+                        data-form-type="other"
+                        required
+                        placeholder="Create a password"
+                        value={regPassword}
+                        onChange={(e) => setRegPassword(e.target.value)}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRegPassword(!showRegPassword)}
+                        tabIndex={-1}
+                        aria-label="Toggle password visibility"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                      >
+                        {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-3 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+                  >
+                    {loading ? (
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <span>Register & Start Training</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleCandidateLogin} className="space-y-4 text-xs" autoComplete="off">
+                  <input type="text" name="fake_user_remember" className="hidden" tabIndex={-1} autoComplete="off" />
+                  <input type="password" name="fake_pass_remember" className="hidden" tabIndex={-1} autoComplete="off" />
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">
+                      Email Address / Candidate ID
+                    </label>
+                    <input
+                      type="text"
+                      name="portal_user_identity"
+                      autoComplete="off"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck="false"
+                      data-lpignore="true"
+                      data-form-type="other"
+                      required
+                      placeholder="Enter your email or ID"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-semibold text-slate-700 mb-1">Password</label>
+                    <div className="relative">
+                      <input
+                        type={showPassword ? "text" : "password"}
+                        name="portal_user_security_key"
+                        readOnly={!isPasswordFocused}
+                        onFocus={() => setIsPasswordFocused(true)}
+                        onClick={() => setIsPasswordFocused(true)}
+                        autoComplete="new-password"
+                        autoCorrect="off"
+                        autoCapitalize="none"
+                        spellCheck="false"
+                        data-lpignore="true"
+                        data-form-type="other"
+                        required
+                        placeholder="Enter password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        tabIndex={-1}
+                        aria-label="Toggle password visibility"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full py-3 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {loading ? (
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <span>Sign In to Training</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>
+      </section>
 
-        {/* Right Side: Candidate Register / Sign In Card */}
-        <div id="login" className="lg:col-span-6 bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
-          <div className="text-center space-y-1 mb-6">
-            <h2 className="text-xl sm:text-2xl font-bold text-white">
-              {activeTab === "register" ? "Candidate Registration" : "Candidate Sign In"}
+      {/* FLOATING OVERLAPPING WHITE INFO BAR (Matching bottom hero card in reference) */}
+      <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 -mt-10 relative z-20">
+        <div className="bg-white rounded-2xl shadow-xl shadow-blue-900/5 border border-slate-100 p-5 sm:px-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-full bg-[#EEF4FF] text-[#1668FF] flex items-center justify-center shrink-0">
+              <PlayCircle className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-[#111827]">10 Training Videos</div>
+              <div className="text-xs text-slate-400">Step-by-step video lessons</div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5 sm:border-l sm:border-slate-100 sm:pl-6">
+            <div className="w-10 h-10 rounded-full bg-[#EEF4FF] text-[#1668FF] flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-[#111827]">100% Online</div>
+              <div className="text-xs text-slate-400">Watch anytime, self-paced</div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5 sm:border-l sm:border-slate-100 sm:pl-6">
+            <div className="w-10 h-10 rounded-full bg-[#EEF4FF] text-[#1668FF] flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-sm font-bold text-[#111827]">Instant Certificate</div>
+              <div className="text-xs text-slate-400">Generated after Video 10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* SECTION 2: 4-CARD FEATURE GRID (Matching "Health Services For You") */}
+      <section id="steps" className="py-20 bg-white relative">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="text-center space-y-2 max-w-xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827]">
+              Training Process For You
             </h2>
-            <p className="text-xs text-slate-400">
-              {activeTab === "register"
-                ? "Create your account to start watching the 10 training videos"
-                : "Sign in to continue your training videos or download your certificate"}
+            <p className="text-xs sm:text-sm text-slate-400">
+              Simple 4-step journey from candidate registration to receiving your verified certificate
             </p>
           </div>
 
-          {/* Switcher Tabs */}
-          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-xl mb-6 border border-slate-800">
-            <button
-              type="button"
-              onClick={() => { setActiveTab("register"); setError(null); setSuccessMsg(null); }}
-              className={`py-2.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === "register"
-                  ? "bg-red-600 text-white shadow"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <UserPlus className="w-4 h-4" /> Register
-            </button>
-            <button
-              type="button"
-              onClick={() => { setActiveTab("login"); setError(null); setSuccessMsg(null); }}
-              className={`py-2.5 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                activeTab === "login"
-                  ? "bg-red-600 text-white shadow"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              <User className="w-4 h-4" /> Sign In
-            </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="bg-white border border-slate-100 hover:border-blue-100 rounded-2xl p-6 text-center space-y-4 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all">
+              <div className="w-16 h-16 rounded-2xl bg-[#F4F8FF] mx-auto flex items-center justify-center text-[#1668FF]">
+                <UserPlus className="w-7 h-7" />
+              </div>
+              <h3 className="text-sm font-bold text-[#111827]">1. Quick Registration</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Register with your name and email address to create your training profile immediately.
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-100 hover:border-blue-100 rounded-2xl p-6 text-center space-y-4 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all">
+              <div className="w-16 h-16 rounded-2xl bg-[#FFF6F0] mx-auto flex items-center justify-center text-[#FF8552]">
+                <Play className="w-7 h-7" />
+              </div>
+              <h3 className="text-sm font-bold text-[#111827]">2. Watch 10 Videos</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Access all 10 official Strongmate & Qlumate training video lessons in sequential order.
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-100 hover:border-blue-100 rounded-2xl p-6 text-center space-y-4 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all">
+              <div className="w-16 h-16 rounded-2xl bg-[#F4F8FF] mx-auto flex items-center justify-center text-[#1668FF]">
+                <CheckCircle2 className="w-7 h-7" />
+              </div>
+              <h3 className="text-sm font-bold text-[#111827]">3. Auto Progress</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Every video completion is automatically recorded on your candidate training dashboard.
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-100 hover:border-blue-100 rounded-2xl p-6 text-center space-y-4 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 transition-all">
+              <div className="w-16 h-16 rounded-2xl bg-[#FFF6F0] mx-auto flex items-center justify-center text-[#FF8552]">
+                <FileCheck2 className="w-7 h-7" />
+              </div>
+              <h3 className="text-sm font-bold text-[#111827]">4. Get Certificate</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Unlock and download your official QR-verified PDF certificate after finishing Video 10.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: SPLIT CHECKLIST + FLOATING CARD (Matching "Recognize The Symptoms" section) */}
+      <section id="curriculum" className="py-16 bg-[#FAFBFD] border-y border-slate-100">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <span className="text-[11px] font-bold text-[#FF8552] uppercase tracking-wider">
+              Training Program
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827] leading-snug">
+              Complete All 10 Official <br /> Training Video Lessons
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs text-slate-600">
+              {[
+                "Company Orientation & Vision",
+                "Manufacturing & Quality Standards",
+                "Waterproofing Science Basics",
+                "Surface Preparation SOPs",
+                "Qlumate Black Guard & White Guard",
+                "SBR, QLW-100 & Epoxy Grout",
+              ].map((item) => (
+                <div key={item} className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-full bg-[#EEF4FF] text-[#1668FF] flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="font-medium">{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => focusAuthCard("register")}
+                className="px-5 py-2.5 bg-white hover:bg-[#1668FF] text-slate-700 hover:text-white border border-slate-200 hover:border-[#1668FF] rounded-lg text-xs font-semibold transition inline-flex items-center gap-2 shadow-sm"
+              >
+                <span>Register & Start</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          {error && (
-            <div className="mb-4 p-3 bg-red-950/80 border border-red-700/60 rounded-xl text-xs text-red-300 font-medium">
-              ⚠️ {error}
-            </div>
-          )}
-
-          {successMsg && (
-            <div className="mb-4 p-3 bg-emerald-950/80 border border-emerald-700/60 rounded-xl text-xs text-emerald-300 font-medium flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" /> {successMsg}
-            </div>
-          )}
-
-          {activeTab === "register" ? (
-            <form onSubmit={handleRegister} className="space-y-3.5 text-xs" autoComplete="off">
-              <input type="text" name="fake_reg_user" className="hidden" tabIndex={-1} autoComplete="off" />
-              <input type="password" name="fake_reg_pass" className="hidden" tabIndex={-1} autoComplete="off" />
-
-              <div>
-                <label className="block font-bold uppercase text-slate-300 mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  name="reg_fullname"
-                  autoComplete="off"
-                  data-lpignore="true"
-                  required
-                  placeholder="Enter your full name"
-                  value={regName}
-                  onChange={(e) => setRegName(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold uppercase text-slate-300 mb-1">Email Address *</label>
-                <input
-                  type="email"
-                  name="reg_email_address"
-                  autoComplete="off"
-                  data-lpignore="true"
-                  required
-                  placeholder="Enter your email address"
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold uppercase text-slate-300 mb-1">Phone / Candidate ID (Optional)</label>
-                <input
-                  type="text"
-                  name="reg_emp_code"
-                  autoComplete="off"
-                  data-lpignore="true"
-                  placeholder="Optional phone or employee ID"
-                  value={regEmpId}
-                  onChange={(e) => setRegEmpId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold uppercase text-slate-300 mb-1">Create Password *</label>
-                <div className="relative">
-                  <input
-                    type={showRegPassword ? "text" : "password"}
-                    name="reg_password_new"
-                    readOnly={!isRegPasswordFocused}
-                    onFocus={() => setIsRegPasswordFocused(true)}
-                    onClick={() => setIsRegPasswordFocused(true)}
-                    autoComplete="new-password"
-                    autoCorrect="off"
-                    autoCapitalize="none"
-                    spellCheck="false"
-                    data-lpignore="true"
-                    data-form-type="other"
-                    required
-                    placeholder="Minimum 6 characters"
-                    value={regPassword}
-                    onChange={(e) => setRegPassword(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 pr-11"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowRegPassword(!showRegPassword)}
-                    tabIndex={-1}
-                    aria-label="Toggle password visibility"
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition"
-                  >
-                    {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+          {/* Right Preview Card matching reference right illustration card */}
+          <div className="lg:col-span-6 relative">
+            <div className="bg-gradient-to-br from-[#EAF2FF] to-[#D9E8FF] rounded-3xl p-8 sm:p-10 relative overflow-hidden">
+              <div className="bg-white rounded-2xl p-6 shadow-xl shadow-blue-900/10 space-y-4 relative z-10 border border-blue-50">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-[#1668FF] bg-[#EEF4FF] px-3 py-1 rounded-full">
+                    10-Video Program
+                  </span>
+                  <span className="text-xs font-mono font-bold text-emerald-600">100% Tracked</span>
+                </div>
+                <h3 className="text-base font-bold text-[#111827]">
+                  Strongmate Chemicals & Qlumate Certification
+                </h3>
+                <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                  <div className="bg-gradient-to-r from-[#2B7BFF] to-[#1668FF] h-full w-4/5 rounded-full" />
+                </div>
+                <div className="flex items-center justify-between pt-2 text-xs text-slate-500">
+                  <span>10 Lessons Included</span>
+                  <span className="text-[#1668FF] font-semibold">Auto Certificate →</span>
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white rounded-xl text-sm font-bold shadow-xl shadow-red-950/50 transition-all flex items-center justify-center gap-2 group disabled:opacity-50 mt-2"
-              >
-                {loading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>REGISTER & START TRAINING</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleCandidateLogin} className="space-y-4" autoComplete="off">
-              <input type="text" name="fake_user_remember" className="hidden" tabIndex={-1} autoComplete="off" />
-              <input type="password" name="fake_pass_remember" className="hidden" tabIndex={-1} autoComplete="off" />
-
-              <div>
-                <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                  Email Address / Candidate ID
-                </label>
-                <input
-                  type="text"
-                  name="portal_user_identity"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck="false"
-                  data-lpignore="true"
-                  data-form-type="other"
-                  required
-                  placeholder="Enter Email or ID"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase text-slate-300 mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="portal_user_security_key"
-                    readOnly={!isPasswordFocused}
-                    onFocus={() => setIsPasswordFocused(true)}
-                    onClick={() => setIsPasswordFocused(true)}
-                    autoComplete="new-password"
-                    autoCorrect="off"
-                    autoCapitalize="none"
-                    spellCheck="false"
-                    data-lpignore="true"
-                    data-form-type="other"
-                    required
-                    placeholder="Enter Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition pr-11"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    tabIndex={-1}
-                    aria-label="Toggle password visibility"
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+              {/* Small floating pill matching "Contact Doctors" */}
+              <div className="mt-4 inline-flex items-center gap-2.5 bg-white px-4 py-2.5 rounded-xl shadow-md border border-blue-50 text-xs">
+                <span className="w-7 h-7 rounded-full bg-[#1668FF] text-white flex items-center justify-center">
+                  <ShieldCheck className="w-4 h-4" />
+                </span>
+                <div>
+                  <div className="font-bold text-[#111827]">Verified Credential</div>
+                  <div className="text-[10px] text-slate-400">Issued upon completing Video 10</div>
                 </div>
               </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white rounded-xl text-sm font-bold shadow-xl shadow-red-950/50 transition-all flex items-center justify-center gap-2 group disabled:opacity-50"
-              >
-                {loading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>SIGN IN TO TRAINING</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </>
-                )}
-              </button>
-            </form>
-          )}
+            </div>
+          </div>
         </div>
-      </main>
+      </section>
+
+      {/* SECTION 4: PROGRAM OVERVIEW + 4 STATS (Matching "Waraso Services / Central Hospital") */}
+      <section id="overview" className="py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5">
+            <div className="bg-gradient-to-br from-[#3C8BFF] to-[#1158D6] rounded-3xl p-8 text-white shadow-2xl shadow-blue-500/20 space-y-5 relative overflow-hidden">
+              <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center">
+                <Award className="w-6 h-6 text-white" />
+              </div>
+              <h3 className="text-2xl font-extrabold leading-snug">
+                Official Training Completion Certificate
+              </h3>
+              <p className="text-xs sm:text-sm text-blue-100 leading-relaxed">
+                Every candidate who completes all 10 training videos receives a unique verifiable SCPL certificate ready for instant PDF download.
+              </p>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => focusAuthCard("register")}
+                  className="px-5 py-2.5 bg-white text-[#1668FF] rounded-xl text-xs font-bold shadow hover:bg-blue-50 transition"
+                >
+                  Create Candidate Account
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-6">
+            <div className="space-y-2">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827]">
+                Strongmate Training Portal
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-lg">
+                Designed to keep onboarding fast and clear: register once, watch your 10 assigned training videos, and collect your official certificate.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
+              <div className="bg-white border border-slate-100 rounded-2xl p-4 text-center shadow-sm">
+                <div className="text-2xl font-extrabold text-[#111827]">10</div>
+                <div className="text-[11px] text-slate-400 mt-1">Training Videos</div>
+              </div>
+              <div className="bg-white border border-slate-100 rounded-2xl p-4 text-center shadow-sm">
+                <div className="text-2xl font-extrabold text-[#1668FF]">100%</div>
+                <div className="text-[11px] text-slate-400 mt-1">Online Access</div>
+              </div>
+              <div className="bg-white border border-slate-100 rounded-2xl p-4 text-center shadow-sm">
+                <div className="text-2xl font-extrabold text-[#111827]">1</div>
+                <div className="text-[11px] text-slate-400 mt-1">Simple Track</div>
+              </div>
+              <div className="bg-white border border-slate-100 rounded-2xl p-4 text-center shadow-sm">
+                <div className="text-2xl font-extrabold text-[#1668FF]">PDF</div>
+                <div className="text-[11px] text-slate-400 mt-1">Auto Certificate</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Small Corner Admin Login Modal */}
       {showAdminModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Lock className="w-4 h-4 text-red-500" /> Admin Login
+        <div className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-sm font-bold text-[#111827] flex items-center gap-2">
+                <Lock className="w-4 h-4 text-[#1668FF]" /> Admin Login
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAdminModal(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition"
+                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 transition"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {adminError && (
-              <div className="p-2.5 bg-red-950/80 border border-red-700/60 rounded-xl text-xs text-red-300">
+              <div className="p-2.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600">
                 ⚠️ {adminError}
               </div>
             )}
@@ -499,7 +805,7 @@ export default function HomePage() {
               <input type="password" name="fake_admin_pass" className="hidden" tabIndex={-1} autoComplete="off" />
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                   Admin Email / ID
                 </label>
                 <input
@@ -511,12 +817,12 @@ export default function HomePage() {
                   placeholder="Enter admin email or ID"
                   value={adminUsername}
                   onChange={(e) => setAdminUsername(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500"
+                  className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase text-slate-300 mb-1">
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                   Password
                 </label>
                 <div className="relative">
@@ -532,14 +838,14 @@ export default function HomePage() {
                     placeholder="Enter admin password"
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500 pr-10"
+                    className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowAdminPassword(!showAdminPassword)}
                     tabIndex={-1}
                     aria-label="Toggle admin password visibility"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                   >
                     {showAdminPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -549,7 +855,7 @@ export default function HomePage() {
               <button
                 type="submit"
                 disabled={adminLoading}
-                className="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-2.5 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {adminLoading ? "Signing In..." : "LOGIN AS ADMIN"}
               </button>

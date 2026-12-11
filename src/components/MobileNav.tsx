@@ -7,11 +7,13 @@ import { LayoutDashboard, PlayCircle, Award, User, Users, Video, BarChart3 } fro
 
 interface MobileNavProps {
   role?: string;
+  theme?: "light" | "dark";
 }
 
-export default function MobileNav({ role }: MobileNavProps) {
+export default function MobileNav({ role, theme = "light" }: MobileNavProps) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin") || role === "ADMIN";
+  const isDark = theme === "dark";
 
   const learnerLinks = [
     { name: "Videos", href: "/dashboard", icon: PlayCircle },
@@ -29,7 +31,14 @@ export default function MobileNav({ role }: MobileNavProps) {
   const links = isAdmin ? adminLinks : learnerLinks;
 
   return (
-    <nav aria-label="Mobile Navigation" className="fixed bottom-0 inset-x-0 z-50 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 lg:hidden px-2 py-1.5 flex items-center justify-around text-slate-400 shadow-2xl">
+    <nav
+      aria-label="Mobile Navigation"
+      className={`fixed bottom-0 inset-x-0 z-50 backdrop-blur-lg border-t lg:hidden px-2 py-1.5 flex items-center justify-around shadow-xl ${
+        isDark
+          ? "bg-slate-900/95 border-slate-800 text-slate-400"
+          : "bg-white/95 border-blue-100 text-slate-500"
+      }`}
+    >
       {links.map((link) => {
         const Icon = link.icon;
         const isActive =
@@ -44,10 +53,20 @@ export default function MobileNav({ role }: MobileNavProps) {
             key={link.href}
             href={link.href}
             className={`flex flex-col items-center gap-1 text-[10px] font-medium px-3 py-1 rounded-lg transition-all ${
-              isActive ? "text-red-500 font-bold" : "hover:text-slate-200"
+              isActive
+                ? isDark
+                  ? "text-red-500 font-bold"
+                  : "text-[#1668FF] font-bold"
+                : isDark
+                ? "hover:text-slate-200"
+                : "hover:text-slate-800"
             }`}
           >
-            <Icon className={`w-5 h-5 ${isActive ? "text-red-500" : "text-slate-400"}`} />
+            <Icon
+              className={`w-5 h-5 ${
+                isActive ? (isDark ? "text-red-500" : "text-[#1668FF]") : "text-slate-400"
+              }`}
+            />
             <span>{link.name}</span>
           </Link>
         );

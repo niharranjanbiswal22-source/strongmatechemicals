@@ -16,11 +16,13 @@ import {
 
 interface SidebarProps {
   role?: string;
+  theme?: "light" | "dark";
 }
 
-export default function Sidebar({ role = "LEARNER" }: SidebarProps) {
+export default function Sidebar({ role = "LEARNER", theme = "light" }: SidebarProps) {
   const pathname = usePathname();
   const isAdmin = role === "ADMIN" || role === "TRAINER";
+  const isDark = theme === "dark";
 
   const learnerLinks = [
     { name: "Training Videos", href: "/dashboard", icon: PlayCircle },
@@ -39,14 +41,18 @@ export default function Sidebar({ role = "LEARNER" }: SidebarProps) {
   const links = isAdmin ? adminLinks : learnerLinks;
 
   return (
-    <aside className="w-64 bg-slate-900 border-r border-slate-800 shrink-0 hidden lg:block p-4 space-y-6 min-h-[calc(100vh-5rem)]">
+    <aside
+      className={`w-64 border-r shrink-0 hidden lg:block p-4 space-y-6 min-h-[calc(100vh-5rem)] ${
+        isDark ? "bg-slate-900 border-slate-800" : "bg-white border-blue-100"
+      }`}
+    >
       <div className="px-3">
         <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">
           {isAdmin ? "Admin Panel" : "Candidate Training"}
         </span>
       </div>
 
-      <nav className="space-y-1">
+      <nav className="space-y-1.5">
         {links.map((link) => {
           const Icon = link.icon;
           const isActive =
@@ -62,21 +68,39 @@ export default function Sidebar({ role = "LEARNER" }: SidebarProps) {
               href={link.href}
               className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                 isActive
-                  ? "bg-gradient-to-r from-red-600 to-red-700 text-white shadow-md shadow-red-950/40"
-                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  ? isDark
+                    ? "bg-gradient-to-r from-red-600 to-red-700 text-white shadow-md shadow-red-950/40"
+                    : "bg-[#1668FF] text-white shadow-md shadow-blue-500/20"
+                  : isDark
+                  ? "text-slate-300 hover:bg-slate-800 hover:text-white"
+                  : "text-slate-600 hover:bg-[#F3F8FF] hover:text-[#1668FF]"
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? "text-white" : "text-slate-400"}`} />
+              <Icon
+                className={`w-4 h-4 ${
+                  isActive ? "text-white" : isDark ? "text-slate-400" : "text-slate-400"
+                }`}
+              />
               <span>{link.name}</span>
             </Link>
           );
         })}
       </nav>
 
-      <div className="pt-6 border-t border-slate-800 px-3">
-        <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3 text-[11px] text-slate-400 space-y-1">
-          <div className="font-bold text-slate-200">Strongmate Chemicals</div>
-          <div className="text-[10px] text-emerald-400 font-semibold">Training & Certification</div>
+      <div className={`pt-6 border-t px-3 ${isDark ? "border-slate-800" : "border-blue-100"}`}>
+        <div
+          className={`border rounded-xl p-3 text-[11px] space-y-1 ${
+            isDark
+              ? "bg-slate-950/70 border-slate-800 text-slate-400"
+              : "bg-[#F4F8FF] border-blue-100 text-slate-500"
+          }`}
+        >
+          <div className={`font-bold ${isDark ? "text-slate-200" : "text-slate-800"}`}>
+            Strongmate Chemicals
+          </div>
+          <div className={`text-[10px] font-semibold ${isDark ? "text-emerald-400" : "text-[#1668FF]"}`}>
+            Training & Certification
+          </div>
         </div>
       </div>
     </aside>

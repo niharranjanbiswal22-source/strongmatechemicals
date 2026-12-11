@@ -59,20 +59,20 @@ export default async function WatchVideoPage({
   return (
     <div className="space-y-6">
       {/* Top Back & Lesson Counter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-blue-100 pb-4">
         <Link
           href="/dashboard"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-white transition bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-800"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-[#1668FF] transition bg-white px-3.5 py-2 rounded-xl border border-blue-100 shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" /> Back to All Training Videos
         </Link>
 
-        <div className="flex items-center gap-2 text-xs text-slate-300 font-mono bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full">
+        <div className="flex items-center gap-2 text-xs text-[#1668FF] font-mono font-bold bg-white border border-blue-100 px-3.5 py-1.5 rounded-full shadow-sm">
           <span>
             Video {currentIndex + 1} of {allVideos.length}
           </span>
           {videoProgress?.isCompleted && (
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
           )}
         </div>
       </div>
@@ -92,27 +92,27 @@ export default async function WatchVideoPage({
         />
 
         {/* Video Info Card + Prev/Next Controls */}
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div className="bg-white border border-blue-100 rounded-2xl p-6 space-y-4 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div>
-              <span className="text-xs font-bold text-red-400 uppercase tracking-widest">
+              <span className="text-xs font-bold text-[#1668FF] uppercase tracking-widest">
                 {video.module.course.title}
               </span>
-              <h1 className="text-xl sm:text-2xl font-bold text-white mt-1">
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
                 {video.title}
               </h1>
             </div>
           </div>
 
-          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             {video.description || "Training video lesson."}
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80">
+          <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
             {prevVideo ? (
               <Link
                 href={`/dashboard/watch/${prevVideo.id}`}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-700 transition"
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-slate-200 transition"
               >
                 <ArrowLeft className="w-3.5 h-3.5" /> Previous Video
               </Link>
@@ -123,7 +123,7 @@ export default async function WatchVideoPage({
             {nextVideo ? (
               <Link
                 href={`/dashboard/watch/${nextVideo.id}`}
-                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+                className="px-4 py-2 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-md shadow-blue-500/20"
               >
                 <span>Next Video</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -131,7 +131,7 @@ export default async function WatchVideoPage({
             ) : (
               <Link
                 href="/dashboard/certificates"
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
+                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow"
               >
                 <span>Go to My Certificate</span>
                 <ArrowRight className="w-3.5 h-3.5" />
