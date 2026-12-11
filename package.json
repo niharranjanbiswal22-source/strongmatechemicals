@@ -12,6 +12,7 @@
     "postinstall": "npx prisma generate"
   },
   "dependencies": {
+    "@emailjs/browser": "^5.0.3",
     "@prisma/client": "^6.3.1",
     "bcryptjs": "^2.4.3",
     "canvas-confetti": "^1.9.4",

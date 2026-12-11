@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -20,12 +20,16 @@ import {
   Sparkles,
   PlayCircle,
   ShieldCheck,
+  Mail,
+  KeyRound,
+  ArrowLeft,
 } from "lucide-react";
 import Footer from "@/components/Footer";
+import { sendOtpWithEmailJS } from "@/lib/emailjs";
 
 export default function HomePage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"register" | "login">("register");
+  const [activeTab, setActiveTab] = useState<"register" | "login" | "forgot">("register");
 
   // Candidate Login States
   const [username, setUsername] = useState("");
@@ -33,13 +37,27 @@ export default function HomePage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
 
-  // Candidate Register States
+  // Candidate Register + Email OTP States
   const [regName, setRegName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regEmpId, setRegEmpId] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
   const [isRegPasswordFocused, setIsRegPasswordFocused] = useState(false);
+  const [regStep, setRegStep] = useState<"form" | "otp">("form");
+  const [regOtp, setRegOtp] = useState("");
+
+  // Forgot Password + Email OTP States
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotStep, setForgotStep] = useState<"email" | "verify">("email");
+  const [forgotOtp, setForgotOtp] = useState("");
+  const [forgotNewPassword, setForgotNewPassword] = useState("");
+  const [forgotConfirmPassword, setForgotConfirmPassword] = useState("");
+  const [showForgotPass, setShowForgotPass] = useState(false);
+  const [isForgotPassFocused, setIsForgotPassFocused] = useState(false);
+
+  // Cooldown for Resend OTP
+  const [otpCooldown, setOtpCooldown] = useState(0);
 
   // Small Corner Admin Login Modal States
   const [showAdminModal, setShowAdminModal] = useState(false);
@@ -54,7 +72,15 @@ export default function HomePage() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const focusAuthCard = (tab: "register" | "login") => {
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setOtpCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpCooldown]);
+
+  const focusAuthCard = (tab: "register" | "login" | "forgot") => {
     setActiveTab(tab);
     setError(null);
     setSuccessMsg(null);
@@ -95,7 +121,56 @@ export default function HomePage() {
     }
   };
 
-  const handleRegister = async (e: React.FormEvent) => {
+  const requestAndSendOtp = async (
+    email: string,
+    name: string,
+    purpose: "REGISTER" | "RESET_PASSWORD"
+  ) => {
+    const res = await fetch("/api/auth/send-otp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, name, purpose }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      throw new Error(data.error || "Failed to generate OTP.");
+    }
+
+    await sendOtpWithEmailJS({
+      toEmail: data.email,
+      toName: data.recipientName,
+      otpCode: data.otp,
+      purpose,
+    });
+
+    setOtpCooldown(30);
+  };
+
+  const handleSendRegisterOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMsg(null);
+
+    if (regPassword.length < 6) {
+      setError("Password must be at least 6 characters long.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await requestAndSendOtp(regEmail, regName, "REGISTER");
+      setRegOtp("");
+      setRegStep("otp");
+      setSuccessMsg(`6-digit OTP sent to ${regEmail}. Please check your inbox.`);
+    } catch (err: any) {
+      setError(err.message || "Could not send verification OTP.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyRegisterOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
@@ -111,15 +186,16 @@ export default function HomePage() {
           empId: regEmpId,
           department: "Candidate",
           password: regPassword,
+          otp: regOtp,
         }),
       });
 
       const data = await res.json();
       if (!res.ok || data.error) {
-        throw new Error(data.error || "Registration failed.");
+        throw new Error(data.error || "OTP verification failed.");
       }
 
-      setSuccessMsg("Registration successful! Opening your 10 training videos...");
+      setSuccessMsg("Email verified! Opening your 10 training videos...");
 
       const loginRes = await fetch("/api/auth/login", {
         method: "POST",
@@ -132,7 +208,74 @@ export default function HomePage() {
         router.refresh();
       } else {
         setActiveTab("login");
+        setRegStep("form");
       }
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendResetOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMsg(null);
+    setLoading(true);
+
+    try {
+      await requestAndSendOtp(forgotEmail, "", "RESET_PASSWORD");
+      setForgotOtp("");
+      setForgotStep("verify");
+      setSuccessMsg(`Password reset OTP sent to ${forgotEmail}.`);
+    } catch (err: any) {
+      setError(err.message || "Could not send password reset OTP.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSuccessMsg(null);
+
+    if (forgotNewPassword.length < 6) {
+      setError("New password must be at least 6 characters.");
+      return;
+    }
+
+    if (forgotNewPassword !== forgotConfirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: forgotEmail,
+          otp: forgotOtp,
+          newPassword: forgotNewPassword,
+          confirmPassword: forgotConfirmPassword,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error || "Failed to reset password.");
+      }
+
+      setUsername(forgotEmail);
+      setPassword("");
+      setForgotOtp("");
+      setForgotNewPassword("");
+      setForgotConfirmPassword("");
+      setForgotStep("email");
+      setActiveTab("login");
+      setSuccessMsg("Password updated successfully! Sign in with your new password.");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -318,48 +461,77 @@ export default function HomePage() {
             >
               <div className="text-center space-y-1 mb-5">
                 <h2 className="text-xl font-bold text-[#111827]">
-                  {activeTab === "register" ? "Candidate Registration" : "Candidate Sign In"}
+                  {activeTab === "register"
+                    ? regStep === "otp"
+                      ? "Verify Your Email"
+                      : "Candidate Registration"
+                    : activeTab === "forgot"
+                    ? "Reset Password"
+                    : "Candidate Sign In"}
                 </h2>
                 <p className="text-xs text-slate-500">
                   {activeTab === "register"
-                    ? "Create your account to watch the 10 training videos"
+                    ? regStep === "otp"
+                      ? "Enter the 6-digit OTP sent to your email"
+                      : "Create your account with Email OTP verification"
+                    : activeTab === "forgot"
+                    ? forgotStep === "email"
+                      ? "Enter your registered email to receive an OTP"
+                      : "Enter OTP and set your new password"
                     : "Sign in to continue watching or download certificate"}
                 </p>
               </div>
 
               {/* Clean Pill Tabs */}
-              <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F2F6FF] rounded-xl mb-5 border border-blue-100/70">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab("register");
-                    setError(null);
-                    setSuccessMsg(null);
-                  }}
-                  className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                    activeTab === "register"
-                      ? "bg-[#1668FF] text-white shadow-sm shadow-blue-500/20"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  <UserPlus className="w-3.5 h-3.5" /> Register
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveTab("login");
-                    setError(null);
-                    setSuccessMsg(null);
-                  }}
-                  className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
-                    activeTab === "login"
-                      ? "bg-[#1668FF] text-white shadow-sm shadow-blue-500/20"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  <User className="w-3.5 h-3.5" /> Sign In
-                </button>
-              </div>
+              {activeTab !== "forgot" ? (
+                <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F2F6FF] rounded-xl mb-5 border border-blue-100/70">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("register");
+                      setError(null);
+                      setSuccessMsg(null);
+                    }}
+                    className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                      activeTab === "register"
+                        ? "bg-[#1668FF] text-white shadow-sm shadow-blue-500/20"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    <UserPlus className="w-3.5 h-3.5" /> Register
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("login");
+                      setError(null);
+                      setSuccessMsg(null);
+                    }}
+                    className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                      activeTab === "login"
+                        ? "bg-[#1668FF] text-white shadow-sm shadow-blue-500/20"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    <User className="w-3.5 h-3.5" /> Sign In
+                  </button>
+                </div>
+              ) : (
+                <div className="mb-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("login");
+                      setForgotStep("email");
+                      setError(null);
+                      setSuccessMsg(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#1668FF] transition"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
+                  </button>
+                </div>
+              )}
 
               {error && (
                 <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-medium">
@@ -374,102 +546,294 @@ export default function HomePage() {
               )}
 
               {activeTab === "register" ? (
-                <form onSubmit={handleRegister} className="space-y-3.5 text-xs" autoComplete="off">
-                  <input type="text" name="fake_reg_user" className="hidden" tabIndex={-1} autoComplete="off" />
-                  <input type="password" name="fake_reg_pass" className="hidden" tabIndex={-1} autoComplete="off" />
+                regStep === "form" ? (
+                  <form onSubmit={handleSendRegisterOtp} className="space-y-3.5 text-xs" autoComplete="off">
+                    <input type="text" name="fake_reg_user" className="hidden" tabIndex={-1} autoComplete="off" />
+                    <input type="password" name="fake_reg_pass" className="hidden" tabIndex={-1} autoComplete="off" />
 
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
-                    <input
-                      type="text"
-                      name="reg_fullname"
-                      autoComplete="off"
-                      data-lpignore="true"
-                      required
-                      placeholder="Enter your full name"
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
-                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Email Address *</label>
-                    <input
-                      type="email"
-                      name="reg_email_address"
-                      autoComplete="off"
-                      data-lpignore="true"
-                      required
-                      placeholder="Enter your email address"
-                      value={regEmail}
-                      onChange={(e) => setRegEmail(e.target.value)}
-                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Phone / Candidate ID (Optional)</label>
-                    <input
-                      type="text"
-                      name="reg_emp_code"
-                      autoComplete="off"
-                      data-lpignore="true"
-                      placeholder="Optional phone or employee ID"
-                      value={regEmpId}
-                      onChange={(e) => setRegEmpId(e.target.value)}
-                      className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Create Password *</label>
-                    <div className="relative">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
                       <input
-                        type={showRegPassword ? "text" : "password"}
-                        name="reg_password_new"
-                        readOnly={!isRegPasswordFocused}
-                        onFocus={() => setIsRegPasswordFocused(true)}
-                        onClick={() => setIsRegPasswordFocused(true)}
-                        autoComplete="new-password"
-                        autoCorrect="off"
-                        autoCapitalize="none"
-                        spellCheck="false"
+                        type="text"
+                        name="reg_fullname"
+                        autoComplete="off"
                         data-lpignore="true"
-                        data-form-type="other"
                         required
-                        placeholder="Create a password"
-                        value={regPassword}
-                        onChange={(e) => setRegPassword(e.target.value)}
-                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition pr-10"
+                        placeholder="Enter your full name"
+                        value={regName}
+                        onChange={(e) => setRegName(e.target.value)}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
                       />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Email Address *</label>
+                      <input
+                        type="email"
+                        name="reg_email_address"
+                        autoComplete="off"
+                        data-lpignore="true"
+                        required
+                        placeholder="Enter your email address"
+                        value={regEmail}
+                        onChange={(e) => setRegEmail(e.target.value)}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Phone / Candidate ID (Optional)</label>
+                      <input
+                        type="text"
+                        name="reg_emp_code"
+                        autoComplete="off"
+                        data-lpignore="true"
+                        placeholder="Optional phone or employee ID"
+                        value={regEmpId}
+                        onChange={(e) => setRegEmpId(e.target.value)}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Create Password *</label>
+                      <div className="relative">
+                        <input
+                          type={showRegPassword ? "text" : "password"}
+                          name="reg_password_new"
+                          readOnly={!isRegPasswordFocused}
+                          onFocus={() => setIsRegPasswordFocused(true)}
+                          onClick={() => setIsRegPasswordFocused(true)}
+                          autoComplete="new-password"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck="false"
+                          data-lpignore="true"
+                          data-form-type="other"
+                          required
+                          placeholder="Minimum 6 characters"
+                          value={regPassword}
+                          onChange={(e) => setRegPassword(e.target.value)}
+                          className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition pr-10"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowRegPassword(!showRegPassword)}
+                          tabIndex={-1}
+                          aria-label="Toggle password visibility"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        >
+                          {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full py-3 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+                    >
+                      {loading ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <>
+                          <Mail className="w-4 h-4" />
+                          <span>Send Email OTP</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleVerifyRegisterOtp} className="space-y-4 text-xs" autoComplete="off">
+                    <div className="p-3 bg-[#F4F8FF] border border-blue-100 rounded-xl text-slate-600">
+                      OTP sent to <strong className="text-[#111827]">{regEmail}</strong>
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">6-Digit Email OTP *</label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        required
+                        placeholder="Enter 6-digit OTP"
+                        value={regOtp}
+                        onChange={(e) => setRegOtp(e.target.value.replace(/\D/g, ""))}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-4 py-3 text-center tracking-[0.4em] font-mono text-base font-bold text-slate-900 placeholder-slate-400 placeholder:tracking-normal placeholder:font-sans placeholder:text-sm placeholder:font-normal focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading || regOtp.length !== 6}
+                      className="w-full py-3 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                      {loading ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <>
+                          <span>Verify OTP & Start Training</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </>
+                      )}
+                    </button>
+
+                    <div className="flex items-center justify-between pt-1">
                       <button
                         type="button"
-                        onClick={() => setShowRegPassword(!showRegPassword)}
-                        tabIndex={-1}
-                        aria-label="Toggle password visibility"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        onClick={() => {
+                          setRegStep("form");
+                          setError(null);
+                          setSuccessMsg(null);
+                        }}
+                        className="text-slate-500 hover:text-slate-800 font-medium"
                       >
-                        {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        ← Change Email
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={otpCooldown > 0 || loading}
+                        onClick={handleSendRegisterOtp}
+                        className="text-[#1668FF] hover:underline font-semibold disabled:opacity-50 disabled:no-underline"
+                      >
+                        {otpCooldown > 0 ? `Resend in ${otpCooldown}s` : "Resend OTP"}
                       </button>
                     </div>
-                  </div>
+                  </form>
+                )
+              ) : activeTab === "forgot" ? (
+                forgotStep === "email" ? (
+                  <form onSubmit={handleSendResetOtp} className="space-y-4 text-xs" autoComplete="off">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Registered Email Address *</label>
+                      <input
+                        type="email"
+                        required
+                        autoComplete="off"
+                        data-lpignore="true"
+                        placeholder="Enter your registered email"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                      />
+                    </div>
 
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full py-3 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
-                  >
-                    {loading ? (
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        <span>Register & Start Training</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                </form>
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full py-3 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                      {loading ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <>
+                          <Mail className="w-4 h-4" />
+                          <span>Send Reset OTP</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={handleResetPassword} className="space-y-3.5 text-xs" autoComplete="off">
+                    <div className="p-2.5 bg-[#F4F8FF] border border-blue-100 rounded-xl text-slate-600">
+                      Reset OTP sent to <strong className="text-[#111827]">{forgotEmail}</strong>
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">6-Digit OTP *</label>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        maxLength={6}
+                        required
+                        placeholder="Enter 6-digit OTP"
+                        value={forgotOtp}
+                        onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, ""))}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-center tracking-[0.4em] font-mono text-sm font-bold text-slate-900 placeholder-slate-400 placeholder:tracking-normal placeholder:font-sans placeholder:font-normal focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">New Password *</label>
+                      <div className="relative">
+                        <input
+                          type={showForgotPass ? "text" : "password"}
+                          readOnly={!isForgotPassFocused}
+                          onFocus={() => setIsForgotPassFocused(true)}
+                          onClick={() => setIsForgotPassFocused(true)}
+                          autoComplete="new-password"
+                          data-lpignore="true"
+                          required
+                          placeholder="Minimum 6 characters"
+                          value={forgotNewPassword}
+                          onChange={(e) => setForgotNewPassword(e.target.value)}
+                          className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition pr-10"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowForgotPass(!showForgotPass)}
+                          tabIndex={-1}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        >
+                          {showForgotPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">Confirm New Password *</label>
+                      <input
+                        type={showForgotPass ? "text" : "password"}
+                        autoComplete="new-password"
+                        data-lpignore="true"
+                        required
+                        placeholder="Re-enter new password"
+                        value={forgotConfirmPassword}
+                        onChange={(e) => setForgotConfirmPassword(e.target.value)}
+                        className="w-full bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#1668FF] focus:bg-white transition"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading || forgotOtp.length !== 6}
+                      className="w-full py-3 bg-[#1668FF] hover:bg-[#0D56DF] text-white rounded-xl text-xs font-bold shadow-lg shadow-blue-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                    >
+                      {loading ? (
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <>
+                          <KeyRound className="w-4 h-4" />
+                          <span>Verify OTP & Reset Password</span>
+                        </>
+                      )}
+                    </button>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setForgotStep("email");
+                          setError(null);
+                          setSuccessMsg(null);
+                        }}
+                        className="text-slate-500 hover:text-slate-800 font-medium"
+                      >
+                        ← Change Email
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={otpCooldown > 0 || loading}
+                        onClick={handleSendResetOtp}
+                        className="text-[#1668FF] hover:underline font-semibold disabled:opacity-50 disabled:no-underline"
+                      >
+                        {otpCooldown > 0 ? `Resend in ${otpCooldown}s` : "Resend OTP"}
+                      </button>
+                    </div>
+                  </form>
+                )
               ) : (
                 <form onSubmit={handleCandidateLogin} className="space-y-4 text-xs" autoComplete="off">
                   <input type="text" name="fake_user_remember" className="hidden" tabIndex={-1} autoComplete="off" />
@@ -497,7 +861,22 @@ export default function HomePage() {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Password</label>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block font-semibold text-slate-700">Password</label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab("forgot");
+                          setForgotStep("email");
+                          setForgotEmail(username.includes("@") ? username : "");
+                          setError(null);
+                          setSuccessMsg(null);
+                        }}
+                        className="text-[11px] font-semibold text-[#1668FF] hover:underline"
+                      >
+                        Forgot Password?
+                      </button>
+                    </div>
                     <div className="relative">
                       <input
                         type={showPassword ? "text" : "password"}

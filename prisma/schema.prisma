@@ -291,3 +291,16 @@ model SecurityLog {
 
   user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
 }
+
+model EmailOtp {
+  id        String   @id @default(uuid())
+  email     String
+  purpose   String
+  otpHash   String
+  attempts  Int      @default(0)
+  used      Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email, purpose])
+}
